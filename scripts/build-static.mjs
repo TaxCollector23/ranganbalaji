@@ -11,5 +11,6 @@ for (const path of ["index.html", "styles.css", "script.js", "contact-me", "font
 }
 
 await cp(new URL("web/landing/dist/", root), new URL("sharely/", output), { recursive: true });
+await cp(new URL("web/landing/dist/alter-ai/", root), new URL("alter-ai/", output), { recursive: true });
 
-console.log("Built portfolio and Sharely landing page in dist/");
+console.log("Built portfolio, Sharely landing page, and Alter static app in dist/");

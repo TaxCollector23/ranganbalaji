@@ -1,0 +1,25 @@
+# Alter
+
+Reverse-engineer neural networks with local model inspection and controlled experiments.
+
+- Source repository: https://github.com/Aule-Labs/alter
+- Documentation source: https://github.com/Aule-Labs/alter/tree/main/docs
+- Landing page: https://rangan.xyz/alter-ai/
+- Browser workbench: https://rangan.xyz/alter-ai/workbench
+- License: MIT
+
+## Browser workbench
+
+The browser accepts local Safetensors shards and one optional `config.json`. It validates tensor headers and shapes, reports architecture metadata when available, and computes bounded tensor statistics after the user selects a tensor. Selected model files are capped at 3,000,000,000 combined bytes. Model files remain in the browser and are not uploaded.
+
+The current WebGPU execution path runs an included, deterministic Alter Dense v1 fixture with activation scaling. The browser does not execute the selected Safetensors weights yet. Static inspection does not require WebGPU. GPU accounting tracks Alter-owned buffers, while browser and driver allocations cannot be fully observed.
+
+## Other interfaces
+
+The local CLI and native engine provide the supported model execution and experiment operations documented in the source repository. The MCP service is a separate, explicitly configured interface. Connecting to it sends requests to that service. The SDK is a small artifact and schema foundation.
+
+The CLI is source-only because its npm package is private and unpublished. Clone the repository and follow `packages/cli/README.md` for workspace and Python engine setup.
+
+## Research limits
+
+An ablation measures a behavioral change under a specified evaluation and intervention. It does not by itself identify a complete mechanism or establish broad capability ownership. Zeroing parameters does not imply a latency or memory improvement.

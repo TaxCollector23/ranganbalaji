@@ -6,4 +6,5 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: '/sharely/',
   plugins: [react(), tailwindcss()],
+  css: { postcss: {} },
 })
