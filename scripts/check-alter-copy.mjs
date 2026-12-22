@@ -13,5 +13,3 @@ assert.match(research, /group-level summaries are retained; prompt-level outcome
 assert.match(research, /no\s+multiple-comparison correction/i);
 assert.match(guide, /Model\s+files\s+stay on the user's device;\s+they are not uploaded/i);
 assert.match(guide, /Optional MCP is a separate\s+configured service boundary that can receive bounded requests and results/i);
-
-process.stdout.write("Alter public-copy boundaries checked.\n");
