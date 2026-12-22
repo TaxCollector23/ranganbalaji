@@ -135,8 +135,10 @@ It uses 72 indirect-object-style task prompts and 24 explicit-name positive
 control prompts. It measured 12 heads and 192 of 192 head/group comparisons.
 The displayed metric is target-minus-alternative logit difference, with effect
 defined as modified minus baseline. One pooled task example shown on the
-landing page is Head 10 at -1.621 logits over 72 task prompts; the control mean
-shown there is +0.595 logits over 24 prompts.
+landing page is Head 10, selected from 12 candidate heads for the largest
+absolute pooled task effect, at -1.621 logits over 72 task prompts; the control
+mean shown there is +0.595 logits over 24 prompts. The checked-in report has
+group-level summaries rather than prompt-level effects.
 
 These results depend on prompt templates and name groups. The explicit-name
 condition is a positive control, not a matched neutral-context control. The
@@ -162,7 +164,8 @@ native inference, and remote MCP operations remain separate.
 
 ## Privacy and scientific boundaries
 
-- Local file selection does not send model weights to the landing host.
+- Selected model files remain on the user's device and are not sent to the
+  static landing host.
 - The CLI and native engine operate on explicitly supplied local files.
 - Optional remote MCP use sends bounded requests and results to the configured
   service; it has a distinct security and deployment boundary.
