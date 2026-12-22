@@ -4,6 +4,9 @@ Date: 2026-12-22
 
 The static Alter app bundle and `llms.txt` were refreshed from
 Aule-Labs/alter source commit `81560d8dcf886bbff028585897108009ae912068`.
+The source tree was released through Alter PR #20, merge commit
+`af3e7f322196331e8edec21fdd15c3b5ba1e8c67`; the merged Git tree matches the
+tested source tree used for this bundle.
 The public guide states that Head 10 was selected from 12 candidates, only
 group-level Research 001 summaries remain, no multiple-comparison correction
 was applied, and selected model files stay on the user's device. It also
