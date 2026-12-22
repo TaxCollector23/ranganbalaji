@@ -9,9 +9,9 @@ const research = guide.split("## Research 001: name preference")[1]?.split("\n##
 
 assert.ok(research, "Research 001 section is present in the public Alter guide.");
 assert.match(research, /selected from 12 candidate heads/i);
-assert.match(research, /group-level summaries rather than prompt-level effects/i);
-assert.match(research, /no multiple-comparison correction/i);
-assert.match(guide, /model files remain on the user's device/i);
-assert.match(guide, /Optional remote MCP use sends bounded requests and results/i);
+assert.match(research, /group-level summaries are retained; prompt-level outcome values are not\s+available/i);
+assert.match(research, /no\s+multiple-comparison correction/i);
+assert.match(guide, /Model\s+files\s+stay on the user's device;\s+they are not uploaded/i);
+assert.match(guide, /Optional MCP is a separate\s+configured service boundary that can receive bounded requests and results/i);
 
 console.log("Alter public-copy boundaries verified.");
