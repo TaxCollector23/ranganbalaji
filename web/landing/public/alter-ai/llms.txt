@@ -19,18 +19,44 @@ conditional evidence rather than a complete explanation of a model.
 The root LICENSE is the authority for repository terms. The landing page is a
 static interface; it is not a hosted model inference service.
 
-## Product workflow
+## Choose the path for your question
 
-Alter follows three steps:
+- **What tensors are in this local file?** Select local Safetensors files in
+  the browser Workbench to inspect validated names, shapes, types, and bounded
+  statistics. Statistics describe values; they do not explain what a tensor
+  makes the model do.
+- **Did an intervention change this GPT-2 result?** Use the native CLI with a
+  local GPT-2-compatible checkpoint, local tokenizer, and Safetensors weights.
+  Choose a prompt, one-token target, metric, and supported intervention, then
+  compare the baseline with the modified result. The evidence applies to the
+  selected inputs and operation.
+- **Can I try an intervention in the browser?** The browser runs only the
+  bundled deterministic Dense fixture or a matching
+  `alter-dense-safetensors-v1` graph with WebGPU. It compares a baseline with a
+  hidden-layer activation-scaling pass. This is a small Dense experiment, not a
+  pretrained Transformer run.
+- **Can Alter run a hosted API model?** No. Alter sends no inference prompts to
+  hosted model APIs. Explicit remote metadata inspection can read configuration,
+  index, and Safetensors headers, but it does not fetch tensor payloads or run
+  the model.
 
-1. Inspect tensor headers, shapes, types, and bounded parameter statistics.
-2. Intervene on an explicitly supported component or activation.
-3. Measure the change under a stated metric and evaluation set.
+For a file overview, choose model files in the browser Workbench. For a
+behavior question on GPT-2, replace `<local-gpt2-path>` with a local checkpoint
+directory and run:
 
-Keep the model, inputs, backend, budget, and evaluation the same for a baseline
-and its modified pass. A result describes that intervention on those examples.
-It does not show that one component uniquely implements a broad capability,
-that no alternate pathways exist, or that an ablation fully removes a behavior.
+```sh
+node packages/cli/bin/alter.js experiment run <local-gpt2-path> \
+  --prompt "The capital of France is" --target-token " Paris" \
+  --intervention mlp-channel-ablation --layer 0 --channel 0 \
+  --output result.alter.json
+```
+
+The CLI reference lists the supported metrics, interventions, and required
+files. For a browser example, select **Try bundled dense fixture**; WebGPU must
+be available. Keep the model, inputs, backend, budget, and evaluation the same
+for the baseline and modified pass. An observed effect does not show that one
+component uniquely implements a broad capability, that no alternate pathways
+exist, or that an ablation fully removes a behavior.
 
 ## Landing page and product UI
 
@@ -101,6 +127,63 @@ These are admission and accounting limits, not a guarantee that a device can
 run every file under the file-size cap. WebGPU availability and driver behavior
 vary. If WebGPU is unavailable, the app reports the limitation. It does not
 silently switch to an unverified inference path.
+
+## Weight Diff and Conflict Radar
+
+The Workbench compares selected Safetensors weights by exact tensor name. **Diff**
+compares a base checkpoint with a target. **Conflict Radar** compares each of two
+candidate changes against a common base and describes how those weight deltas
+relate. Both read bounded tensor ranges on the CPU in a Web Worker. The Workbench
+can read files explicitly selected from the local device or user-entered HTTP
+Range sources; remote browser sources must allow CORS and honor exact byte-range
+requests. The native `alter diff` and `alter radar` commands can also inspect
+explicitly supplied local paths or HTTP/HTTPS sources. Alter never downloads a
+complete checkpoint automatically.
+
+For shape-compatible tensors, the reports include delta norms, relative change,
+cosine similarity, maximum and mean absolute change, and the fraction of values
+above the stated noise floor. Conflict Radar also reports candidate-delta
+similarity, sign-conflict rate, active overlap, and delta-magnitude ratio. The
+defaults are F32 `1e-6`, F16 `1e-3`, and BF16 `1e-2`; each tensor uses the
+largest default among its compared dtypes unless a positive run-wide override
+is given. Reports record thresholds, source header/config hashes, resource
+accounting, warnings, and per-tensor outcomes. They do not contain raw tensor
+values or checkpoint bytes.
+
+The Workbench downloads versioned JSON reports and SVG visualizations. The
+native CLI's `--html` option writes a self-contained HTML report; the Workbench
+does not provide that HTML output action.
+
+Missing tensors, incompatible shapes, unsupported dtypes, and non-finite values
+are reported explicitly. Recognized vocabulary embeddings or output heads may
+compare a common row prefix when only the first dimension differs. Other shape
+mismatches receive no metrics. Canonical family-name mapping for GPT-2,
+Llama/Mistral/Qwen, and GPT-NeoX/Pythia helps categorize tensor names only; it
+does not establish model execution support. Radar labels such as `aligned` or
+`high_conflict` describe weight geometry. They do not predict outputs, model
+behavior, or merge quality.
+
+The native reader has a 256 MiB ceiling for its accounted decoded numeric
+working set, which callers may lower. It is not a total process-memory cap:
+headers, descriptors, rollups, report rows, and retained selectors use
+additional memory. `peakDecodedBytes` is an accounting estimate for live
+numeric chunks, not measured process RSS. Optional native attention-head slices
+are capped at 4,096 per tensor and 25,000 per run. Regex filters allow at most
+256 expressions of at most 4,096 characters, with a 10 ms per-name search
+timeout and the operation deadline. Browser comparisons do not emit head
+slices; the UI can load a versioned native JSON report to view them. Native
+head slices are emitted only when every compared source has a complete and
+identical query-head, KV-head, and head-dimension tuple. An unavailable layout
+adds `head_layout_unavailable`; differing layouts add `head_layout_mismatch`.
+In either case, ordinary tensor metrics remain available and the unsafe slices
+are omitted.
+
+The bundled comparison fixture is synthetic and deterministic. It lets a user
+try the report UI without supplying a checkpoint and does not represent a
+pretrained model. Read the [Weight Diff and Conflict Radar guide](https://github.com/Aule-Labs/alter/blob/main/docs/models/weight-diff-radar.md),
+[CLI reference](https://github.com/Aule-Labs/alter/blob/main/docs/cli/diff-radar.md),
+and [interface contract](https://github.com/Aule-Labs/alter/blob/main/docs/dev/weight-diff-radar-interface.md)
+for the full support boundaries.
 
 ## Model access and provider boundary
 
@@ -231,6 +314,8 @@ native inference, and remote MCP operations remain separate.
 - [Browser architecture](https://github.com/Aule-Labs/alter/blob/main/docs/architecture/browser.md)
 - [Native engine](https://github.com/Aule-Labs/alter/blob/main/docs/architecture/engine.md)
 - [CLI commands](https://github.com/Aule-Labs/alter/blob/main/docs/cli/commands.md)
+- [Weight Diff and Conflict Radar](https://github.com/Aule-Labs/alter/blob/main/docs/models/weight-diff-radar.md)
+- [Weight Diff and Conflict Radar CLI](https://github.com/Aule-Labs/alter/blob/main/docs/cli/diff-radar.md)
 - [Research methodology](https://github.com/Aule-Labs/alter/blob/main/docs/research/methodology.md)
 - [Research limitations](https://github.com/Aule-Labs/alter/blob/main/docs/research/limitations.md)
 - [Verification matrix](https://github.com/Aule-Labs/alter/blob/main/docs/testing/verification-matrix.md)
